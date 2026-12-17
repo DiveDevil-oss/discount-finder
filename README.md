@@ -67,6 +67,12 @@ No bot is needed: the app asks Discord, at sign-in, whether that account is on t
 People stay signed in for 3 days, then sign in again, so anyone who leaves the server loses access.
 Put the app behind **HTTPS** when it is online (set `PUBLIC_URL` to the `https://` address), so the login cookie is protected.
 
+### Online without a login
+
+Set `DISCORD_AUTH=off` and open it with [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel). Visitors from the
+internet get low limits an hour, set in `app/limits.py`; the home network and your own Tailscale devices have none.
+Behind another proxy, check first that it puts the visitor's real address last in `X-Forwarded-For`.
+
 ## Please be fair to the sites
 
 It reads public pages, keeps results for 30 minutes and links back to the source. The sites did not make or approve

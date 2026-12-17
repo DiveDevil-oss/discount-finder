@@ -6,19 +6,19 @@ import time
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, fuel, gigs
+from . import auth, fuel, gigs, limits
 from .retailers import BY_ID, RETAILERS
 from .sources import SOURCES
 
 CACHE_SECONDS = 30 * 60
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="Inferni Discount Finder")
+app = FastAPI(title="Inferni Discount Finder", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(auth.router)
 app.include_router(fuel.router)
@@ -27,9 +27,10 @@ app.include_router(gigs.router)
 app.middleware("http")(auth.require_login)
 app.add_middleware(SessionMiddleware, secret_key=auth.SESSION_SECRET, session_cookie="df_session",
                    max_age=auth.SESSION_DAYS * 86400, same_site="lax", https_only=auth.HTTPS)
+app.middleware("http")(limits.limit_traffic)  # outermost: counts before anything else runs
 
 if not auth.ENABLED:
-    print("Discount Finder: Discord login is OFF (DISCORD_AUTH=off). Don't put it online like this.")
+    print("Discount Finder: Discord login is OFF (DISCORD_AUTH=off). Anyone who can reach it can use it, within app/limits.py.")
 elif not auth.CONFIGURED:
     print("Discount Finder: Discord login is on but not set up; see .env.example. Nobody can sign in yet.")
 
@@ -147,6 +148,11 @@ async def gig_page():
     return FileResponse(STATIC / "gigs.html")
 
 
+@app.get("/robots.txt")
+async def robots():
+    return PlainTextResponse("User-agent: *\nDisallow: /\n")
+
+
 @app.get("/api/retailers")
 async def list_retailers():
     return [{"id": r.id, "name": r.name, "website": r.website, "category": r.category, "section": r.section,
@@ -155,7 +161,8 @@ async def list_retailers():
 
 
 @app.get("/api/offers/{retailer_id}")
-async def offers(retailer_id: str, refresh: bool = False):
+async def offers(request: Request, retailer_id: str, refresh: bool = False):
+    refresh = refresh and not request.state.public  # visitors from the internet get the kept copy
     if retailer_id not in BY_ID:
         raise HTTPException(404, "Unknown retailer")
     lock = _locks.setdefault(retailer_id, asyncio.Lock())

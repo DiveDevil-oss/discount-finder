@@ -96,8 +96,9 @@ function load(id, refresh = false) {
   if (!refresh && state.results[id]) return Promise.resolve(state.results[id]);
   if (!refresh && state.pending[id]) return state.pending[id];
   const p = fetch(`/api/offers/${id}${refresh ? "?refresh=true" : ""}`)
-    .then((r) => {
+    .then(async (r) => {
       if (r.status === 401) { location.href = "/login"; throw new Error("Signed out"); }
+      if (r.status === 429) throw new Error((await r.json()).detail);
       if (!r.ok) throw new Error(`Server said ${r.status}`);
       return r.json();
     })

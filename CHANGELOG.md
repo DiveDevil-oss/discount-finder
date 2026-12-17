@@ -2,6 +2,11 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.5.0 (2026-12-17)
+
+- Can be open to the internet without a login: low limits an hour for each visitor and for everyone together (`app/limits.py`). The home network and Tailscale have no limit
+- Visitors from the internet can't force a fresh look at a shop. Search engines are asked to stay out, and the API's own help pages are off
+
 ## 1.4.0 (2026-12-17)
 
 - Gigs page: paid gigs are back, with free ones first
