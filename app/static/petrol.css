@@ -1,0 +1,42 @@
+/* Cheapest petrol. Colours and buttons come from style.css. */
+html:has(body.petrol), body.petrol { height: auto; overflow: auto; }
+body.petrol .masthead { padding: 22px 0 4px; }
+body.petrol .brand-mark { font-size: 28px; }
+body.petrol > main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 18px; margin-top: 14px; margin-bottom: 30px; align-items: start; height: auto; }
+
+.ask { display: grid; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.ask fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); }
+.ask legend { padding: 0 0 8px; font-weight: 700; }
+.ask label, .found-head label { display: grid; gap: 4px; font-size: 14px; font-weight: 550; color: var(--ink-2); }
+.ask input, .ask select, .found-head select {
+  width: 100%; min-width: 0; box-sizing: border-box; min-height: 42px; padding: 8px 11px; font: inherit; font-size: 16px;
+  color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 10px;
+}
+.ask :is(input, select, button):focus-visible, .found-head select:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+.ask .btn { justify-content: center; min-height: 42px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.ask label.tick { display: flex; align-items: center; gap: 9px; min-height: 32px; }
+.ask .tick input { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: var(--plum); }
+.note { margin: 0; font-size: 14px; color: var(--muted); }
+.note:empty { display: none; }
+.note.bad { color: var(--amber); font-weight: 600; }
+
+.found-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.found-head h2 { margin: 0; }
+.found-head label { grid-auto-flow: column; align-items: center; gap: 10px; white-space: nowrap; }
+.found-head label[hidden] { display: none; }
+.stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+.station { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 13px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.station.best { border: 2px solid var(--sage); background: var(--sage-soft); }
+.station .price { grid-row: span 3; min-width: 92px; font-size: 25px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.station .price small { display: block; font-size: 12px; font-weight: 550; color: var(--muted); }
+.station h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.station p { margin: 0; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.station .cost { font-weight: 650; color: var(--ink); }
+.station a { color: var(--plum); font-weight: 600; }
+.station .old { color: var(--amber); font-weight: 600; }
+
+@media (min-width: 900px) {
+  body.petrol > main.wrap { grid-template-columns: 320px minmax(0, 1fr); gap: 24px; }
+  .ask { position: sticky; top: 14px; }
+}
