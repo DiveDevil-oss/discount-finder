@@ -87,6 +87,7 @@ function draw() {
   const free = rows.filter((gig) => gig.price === 0).length;
   $("title").textContent = rows.length ? `${rows.length} gig${rows.length === 1 ? "" : "s"} near ${result.place}` : `No gigs found near ${result.place}`;
   const hidden = result.gigs.length - rows.length;
+  $("eventbrite").hidden = !result.eventbrite;
   say("about", [
     rows.length ? `${free} free.` : "Try further away, more days or a higher price.",
     hidden && `${hidden} for 18+ hidden.`,

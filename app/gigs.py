@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from .fuel import find_place, km_between
@@ -201,8 +201,9 @@ def priced(gig: dict, facts: dict | None, most: float) -> dict | None:
 
 
 @router.post("/api/gigs")
-async def gigs(ask: Search):
+async def gigs(request: Request, ask: Search):
     now = datetime.now()
+    own = not request.state.public  # Eventbrite's terms: not for visitors from the internet
     async with httpx.AsyncClient() as client:
         if ask.lat is not None and ask.lon is not None:
             lat, lon, name, typed = ask.lat, ask.lon, "you", ""
@@ -212,11 +213,11 @@ async def gigs(ask: Search):
         if not (49 < lat < 61.5 and -9 < lon < 2.5):
             raise HTTPException(400, "Only places in the UK work for gigs.")
         (rows, unknown, missing), (more, silent) = await asyncio.gather(
-            eventbrite(client, lat, lon, ask, typed, now),
+            eventbrite(client, lat, lon, ask, typed, now) if own else nothing(),
             more_gigs(lambda url, parse: _get(client, url, parse), asyncio.gather, lat, lon, ask.radius_km, now.date()))
     if missing:
         silent = ["Eventbrite"] + silent
-    if len(silent) == 4 and not rows:
+    if len(silent) == 3 + own and not rows:
         raise HTTPException(502, "The gig sites aren't answering. Try again in a few minutes.")
     for gig in more:
         about = gig.pop("about")
@@ -224,8 +225,12 @@ async def gigs(ask: Search):
     more = near_and_soon(more, lat, lon, ask.model_copy(update={"most": 100}), now)
     found = merge([gig | {"source": "Eventbrite"} for gig in rows] + [{k: v for k, v in gig.items() if k != "free"} for gig in more])
     fits = [gig for gig in found if (ask.most > 0 if gig["price"] is None else gig["price"] <= ask.most)]
-    return {"place": ", ".join(dict.fromkeys(name.split(", "))), "gigs": fits, "unknown": unknown, "silent": silent,
+    return {"place": ", ".join(dict.fromkeys(name.split(", "))), "gigs": fits, "unknown": unknown, "silent": silent, "eventbrite": own,
             "unpriced": sum(gig["price"] is None for gig in found) if ask.most == 0 else 0}
+
+
+async def nothing() -> tuple[list[dict], int, bool]:
+    return [], 0, False
 
 
 async def eventbrite(client, lat, lon, ask: Search, typed: str, now: datetime) -> tuple[list[dict], int, bool]:

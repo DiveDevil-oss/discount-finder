@@ -32,7 +32,7 @@ Fuel Finder prices), Netherlands (ANWB, unofficial) and Quebec in Canada. Your l
 Out and The Flash (pubs on the south coast), and open mic nights from
 [GigXchange's open list](https://huggingface.co/datasets/gigxchange/uk-open-mic-directory) (CC BY 4.0). Only town names
 are sent to these sites, and your location is never stored. Eventbrite's terms don't allow automated reading of its
-pages, so it's your own choice to use this page.
+pages, so visitors from the internet never get its gigs, and using it at home is your own choice.
 
 ## Run
 

@@ -2,6 +2,10 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.5.1 (2026-12-17)
+
+- Gigs page: visitors from the internet don't get Eventbrite gigs, only the other three sites. At home and on Tailscale nothing changes
+
 ## 1.5.0 (2026-12-17)
 
 - Can be open to the internet without a login: low limits an hour for each visitor and for everyone together (`app/limits.py`). The home network and Tailscale have no limit

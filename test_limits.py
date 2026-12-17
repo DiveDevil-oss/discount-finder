@@ -77,6 +77,21 @@ class LimitsTest(unittest.IsolatedAsyncioTestCase):
         for path in ("/docs", "/openapi.json"):
             self.assertEqual((await self.ask(path)).status_code, 404)
 
+    async def test_eventbrite_is_not_for_the_internet(self):
+        asked = []
+
+        async def eventbrite(*_):
+            asked.append(1)
+            return [], 0, False
+
+        async def more(*_):
+            return [], []
+
+        with mock.patch.object(main.gigs, "eventbrite", eventbrite), mock.patch.object(main.gigs, "more_gigs", more):
+            for ip, told, times in (("8.8.8.8", False, 0), (None, True, 1)):
+                answer = await self.ask("/api/gigs", ip, "POST", json={"lat": 53.23, "lon": -0.54})
+                self.assertEqual((answer.status_code, answer.json()["eventbrite"], len(asked)), (200, told, times))
+
     async def test_search_engines_are_kept_out(self):
         self.assertIn("Disallow: /", (await self.ask("/robots.txt")).text)
 
