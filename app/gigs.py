@@ -1,14 +1,14 @@
-"""Free live music near a place (UK), from Eventbrite.
+"""Live music near a place (UK), free and paid, from Eventbrite and the sites in gig_sites.py.
 
-Its town pages list free concerts; an event's own page gives the age limit and any paid tickets. Only town names go to
-Eventbrite, never the visitor's own location. Places come in as POST bodies and nothing is stored.
+Eventbrite's town pages list concerts; an event's own page gives the ticket price and the age limit. Only town names go to
+the sites, never the visitor's own location. Places come in as POST bodies and nothing is stored.
 """
 
 import asyncio
-import html
 import json
 import re
 import time
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 import httpx
@@ -16,11 +16,12 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from .fuel import find_place, km_between
+from .gig_sites import clean, merge, more_gigs
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; gig-finder/1.0)", "Accept-Language": "en-GB"}
 KEEP = 6 * 3600  # seconds before asking for the same page again
 KEEP_ERROR = 300
-AT_ONCE = 3  # pages at a time, each followed by a pause
+AT_ONCE = 3  # pages at a time from one site, each followed by a pause
 PAUSE = 0.5
 MOST_TOWNS = 3
 MOST_LOOKUPS = 45  # event pages per search
@@ -53,7 +54,7 @@ ALL_AGES = re.compile(r"\ball ages\b|\bfamily[ -]friendly\b|\bunder[ -]?18'?s? (
 
 router = APIRouter()
 _cache: dict[str, tuple[float, list | dict | None]] = {}
-_turn = asyncio.Semaphore(AT_ONCE)
+_turns = defaultdict(lambda: asyncio.Semaphore(AT_ONCE))  # one per site
 
 
 class Search(BaseModel):
@@ -62,10 +63,7 @@ class Search(BaseModel):
     lon: float | None = Field(None, ge=-180, le=180)
     radius_km: float = Field(32, ge=1, le=100)
     days: int = Field(31, ge=1, le=366)
-
-
-def clean(text) -> str:
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", str(text or ""))).split())
+    most: float = Field(10, ge=0, le=100)
 
 
 def ages(*texts) -> str | None:
@@ -74,8 +72,8 @@ def ages(*texts) -> str | None:
     return "18+" if ADULTS.search(text) else "All ages" if ALL_AGES.search(text) else None
 
 
-def parse_list(text: str) -> list[dict]:
-    """One page of free concerts."""
+def parse_list(text: str, free: bool) -> list[dict]:
+    """One page of concerts. The site has already split them into free and paid."""
     at = text.find("__SERVER_DATA__")
     if at < 0:
         raise ValueError("Eventbrite's page has changed")
@@ -88,7 +86,7 @@ def parse_list(text: str) -> list[dict]:
             venue = event["primary_venue"]
             name = clean(event["name"])
             gigs.append({
-                "name": name, "url": event["url"].split("?")[0],
+                "name": name, "url": event["url"].split("?")[0], "free": free,
                 "start": datetime.fromisoformat(f"{event['start_date']}T{event['start_time']}").isoformat(),
                 "venue": clean(venue.get("name")), "town": clean(venue["address"].get("city")),
                 "lat": float(venue["address"]["latitude"]), "lon": float(venue["address"]["longitude"]),
@@ -123,9 +121,9 @@ def parse_event(text: str) -> dict:
     raise ValueError("Eventbrite's event page has changed")
 
 
-def list_url(town: str, page: int) -> str:
+def list_url(town: str, free: bool, page: int) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", town.lower().replace("'", "")).strip("-")
-    return (f"https://www.eventbrite.co.uk/d/united-kingdom--{slug}/free--music--performances/"
+    return (f"https://www.eventbrite.co.uk/d/united-kingdom--{slug}/{'free' if free else 'paid'}--music--performances/"
             + (f"?page={page}" if page > 1 else ""))
 
 
@@ -139,13 +137,13 @@ def _kept(url: str):
 
 async def _get(client, url: str, parse):
     """A parsed page. None = the site didn't answer, or not with that page."""
-    async with _turn:
+    async with _turns[url.split("/")[2]]:
         known, value = _kept(url)
         if known:
             return value
         try:
             answer = await client.get(url, headers=HEADERS, timeout=25, follow_redirects=True)
-            if "/d/" in url and "--" not in str(answer.url).split("/d/")[-1].split("/")[0]:
+            if "eventbrite" in url and "/d/" in url and "--" not in str(answer.url).split("/d/")[-1].split("/")[0]:
                 value = []  # a town that the site doesn't know: it shows the whole country
             elif answer.status_code != 200:
                 value = None
@@ -176,25 +174,35 @@ def near_and_soon(gigs: list[dict], lat, lon, ask: Search, now: datetime) -> lis
     for gig in gigs:
         start = datetime.fromisoformat(gig["start"])
         km = km_between(lat, lon, gig["lat"], gig["lon"])
-        if km > ask.radius_km or start < now - timedelta(hours=1) or start.date() > last:
+        if km > ask.radius_km or start < now - timedelta(hours=1) or start.date() > last or (ask.most == 0 and not gig["free"]):
             continue
-        key = (re.sub(r"\W+", "", gig["name"].lower())[:40], start.date())
-        if key not in found:
+        key = (re.sub(r"\W+", "", gig["name"].lower())[:40], gig["town"].lower(), start.date())
+        if key not in found or (gig["free"] and not found[key]["free"]):
             found[key] = {k: v for k, v in gig.items() if k not in ("lat", "lon")} | {"km": round(km, 1)}
     return sorted(found.values(), key=lambda g: (g["start"], g["km"]))
 
 
-def checked(gig: dict, facts: dict | None) -> dict | None:
-    """The gig with its age limit, or None when its own page has no free ticket. No facts = page not read."""
-    facts = facts or {"low": None, "high": None, "ages": None}
-    if facts["low"]:
+def priced(gig: dict, facts: dict | None, most: float) -> dict | None:
+    """The gig with its price and age limit, or None when it's too dear, sold out or not known.
+
+    A paid gig with a 0 ticket is usually a carer or baby ticket, so that isn't called free.
+    """
+    if facts is None:
+        price, some = (0.0, False) if gig["free"] else (None, False)
+    else:
+        price = 0.0 if gig["free"] and facts["low"] in (0, None) else facts["low"]
+        some = price == 0 and bool(facts["high"])
+        if price == 0 and not gig["free"]:
+            price, some = facts["high"], False
+    if price is None or price > most:
         return None
-    age = gig["ages"] if gig["ages"] == "18+" else facts["ages"] or gig["ages"]
-    return gig | {"some_free": bool(facts["high"]), "ages": age}
+    age = gig["ages"] if gig["ages"] == "18+" else (facts or {}).get("ages") or gig["ages"]
+    return {k: v for k, v in gig.items() if k != "free"} | {"price": price, "some_free": some, "ages": age}
 
 
 @router.post("/api/gigs")
 async def gigs(ask: Search):
+    now = datetime.now()
     async with httpx.AsyncClient() as client:
         if ask.lat is not None and ask.lon is not None:
             lat, lon, name, typed = ask.lat, ask.lon, "you", ""
@@ -203,17 +211,33 @@ async def gigs(ask: Search):
             typed = "" if re.search(r"\d", name) else name.split(",")[0]
         if not (49 < lat < 61.5 and -9 < lon < 2.5):
             raise HTTPException(400, "Only places in the UK work for gigs.")
-        wanted = [(town, page) for i, town in enumerate(towns_near(lat, lon, ask.radius_km, typed))
-                  for page in ((1,) if i else (1, 2))]
-        pages = await asyncio.gather(*(_get(client, list_url(*one), parse_list) for one in wanted))
-        if all(page is None for page in pages):
-            raise HTTPException(502, "Eventbrite isn't answering. Try again in a few minutes.")
-        near = near_and_soon([gig for page in pages if page for gig in page], lat, lon, ask, datetime.now())[:MOST_GIGS]
-        new = [gig["url"] for gig in near if not _kept(gig["url"])[0]]
-        later = set(new[MOST_LOOKUPS:])
-        looked = [gig for gig in near if gig["url"] not in later]
-        facts = await asyncio.gather(*(_get(client, gig["url"], parse_event) for gig in looked))
+        (rows, unknown, missing), (more, silent) = await asyncio.gather(
+            eventbrite(client, lat, lon, ask, typed, now),
+            more_gigs(lambda url, parse: _get(client, url, parse), asyncio.gather, lat, lon, ask.radius_km, now.date()))
+    if missing:
+        silent = ["Eventbrite"] + silent
+    if len(silent) == 4 and not rows:
+        raise HTTPException(502, "The gig sites aren't answering. Try again in a few minutes.")
+    for gig in more:
+        about = gig.pop("about")
+        gig |= {"free": gig["price"] == 0, "some_free": False, "ages": gig.get("ages") or ages(gig["name"], about)}
+    more = near_and_soon(more, lat, lon, ask.model_copy(update={"most": 100}), now)
+    found = merge([gig | {"source": "Eventbrite"} for gig in rows] + [{k: v for k, v in gig.items() if k != "free"} for gig in more])
+    fits = [gig for gig in found if (ask.most > 0 if gig["price"] is None else gig["price"] <= ask.most)]
+    return {"place": ", ".join(dict.fromkeys(name.split(", "))), "gigs": fits, "unknown": unknown, "silent": silent,
+            "unpriced": sum(gig["price"] is None for gig in found) if ask.most == 0 else 0}
+
+
+async def eventbrite(client, lat, lon, ask: Search, typed: str, now: datetime) -> tuple[list[dict], int, bool]:
+    """(gigs, how many still have no known price, whether a page is missing)."""
+    wanted = [(town, free, page) for i, town in enumerate(towns_near(lat, lon, ask.radius_km, typed))
+              for free in ((True,) if ask.most == 0 else (True, False)) for page in ((1,) if i else (1, 2) if free else (1, 2, 3))]
+    pages = await asyncio.gather(*(_get(client, list_url(*one), lambda text, free=one[1]: parse_list(text, free)) for one in wanted))
+    near = near_and_soon([gig for page in pages if page for gig in page], lat, lon, ask, now)[:MOST_GIGS]
+    new = [gig["url"] for gig in near if not _kept(gig["url"])[0]]
+    later = set(new[MOST_LOOKUPS:])
+    looked = [gig for gig in near if gig["url"] not in later]
+    facts = await asyncio.gather(*(_get(client, gig["url"], parse_event) for gig in looked))
     known = {gig["url"]: fact for gig, fact in zip(looked, facts)}
-    rows = [row for gig in near if (row := checked(gig, known.get(gig["url"])))]
-    unknown = sum(known.get(gig["url"]) is None for gig in near)
-    return {"place": ", ".join(dict.fromkeys(name.split(", "))), "gigs": rows, "unknown": unknown, "missing": any(page is None for page in pages)}
+    rows = [row for gig in near if (row := priced(gig, known.get(gig["url"]), ask.most))]
+    return rows, sum(known.get(gig["url"]) is None and not gig["free"] for gig in near), any(page is None for page in pages)

@@ -2,6 +2,12 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.4.0 (2026-12-17)
+
+- Gigs page: paid gigs are back, with free ones first
+- Three more places to find gigs: Going Out Out and The Flash (south coast pubs), and open mic nights all over the UK from GigXchange's open list
+- The same gig on two sites is shown once. Gigs without a listed price say so
+
 ## 1.3.0 (2026-12-17)
 
 - Free gigs page (`/gigs`): free live music near a UK postcode, town or your own location, with the age limit when the listing says so. 18+ gigs are hidden unless you untick the box
