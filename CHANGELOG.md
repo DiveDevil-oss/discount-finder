@@ -2,10 +2,13 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.2.1 (2026-12-17)
+
+- Cheap gigs page removed: Eventbrite's terms don't allow reading its pages this way. It may come back with an official API
+
 ## 1.2.0 (2026-12-17)
 
-- Cheap gigs page (`/gigs`): free and cheap live music near a UK postcode, town or your own location, with the price and, when the listing says so, the age limit
-- 18+ gigs are hidden unless you untick the box. A free carer ticket doesn't make a gig count as free
+- Cheap gigs page (`/gigs`), removed again in 1.2.1
 
 ## 1.1.2 (2026-12-17)
 

@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, fuel, gigs
+from . import auth, fuel
 from .retailers import BY_ID, RETAILERS
 from .sources import SOURCES
 
@@ -22,7 +22,6 @@ app = FastAPI(title="Inferni Discount Finder")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(auth.router)
 app.include_router(fuel.router)
-app.include_router(gigs.router)
 # The login check runs inside the session middleware (added last = outermost), so it can read the cookie.
 app.middleware("http")(auth.require_login)
 app.add_middleware(SessionMiddleware, secret_key=auth.SESSION_SECRET, session_cookie="df_session",
@@ -140,11 +139,6 @@ async def index():
 @app.get("/petrol")
 async def petrol():
     return FileResponse(STATIC / "petrol.html")
-
-
-@app.get("/gigs")
-async def gig_page():
-    return FileResponse(STATIC / "gigs.html")
 
 
 @app.get("/api/retailers")
