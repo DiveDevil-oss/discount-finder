@@ -26,6 +26,12 @@ Add more in `app/retailers.py` (one line per shop, in the SHOPPING or FOOD list)
 `/petrol` finds the cheapest fuel near you, counting the cost of driving there. United Kingdom (the government's
 Fuel Finder prices), Netherlands (ANWB, unofficial) and Quebec in Canada. Your location is never stored.
 
+## Cheap gigs
+
+`/gigs` finds free and cheap live music near you in the United Kingdom, from Eventbrite's public pages. Gigs sold
+elsewhere are not in it. Prices and age limits come from each event's own page. Only town names are sent to
+Eventbrite, and your location is never stored.
+
 ## Run
 
 You need [Python](https://www.python.org/downloads/) 3.11 or newer.

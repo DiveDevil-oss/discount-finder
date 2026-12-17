@@ -2,6 +2,11 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.2.0 (2026-12-17)
+
+- Cheap gigs page (`/gigs`): free and cheap live music near a UK postcode, town or your own location, with the price and, when the listing says so, the age limit
+- 18+ gigs are hidden unless you untick the box. A free carer ticket doesn't make a gig count as free
+
 ## 1.1.2 (2026-12-17)
 
 - Ready to share: the owner's deploy files are gone, README for new users, MIT licence
