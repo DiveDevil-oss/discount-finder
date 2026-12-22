@@ -12,5 +12,5 @@ Web app (FastAPI) that collects verified discount codes from public voucher site
 - `.env`: Discord OAuth2 (client ID/secret), `PUBLIC_URL`, `DISCORD_AUTH` (`off` = no login, `app/limits.py` guards it). Needs HTTPS when online.
 - Made to be shared: no addresses, PC names or personal details here. The owner's deploy script is in the private Inferni Home project.
 - Results cached 30 min. Scrapers break when a site's layout changes.
-- Bump `?v=` (now 17) in the page when changing JS/CSS.
+- Bump `?v=` (now 18) in the page when changing JS/CSS.
 - Layout must use full width on 2560 ultrawide (4 columns).

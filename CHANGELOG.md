@@ -2,6 +2,11 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.7.0 (2026-12-22)
+
+- Canada: second source, Picodi, for 15 shops
+- Canada: Uber Eats added
+
 ## 1.6.0 (2026-12-22)
 
 - New page Free games: free games, items and early access from GamerPower, and codes for Genshin Impact, Honkai: Star Rail and Zenless Zone Zero. Codes for everyone can be copied; giveaways with a key per person are only linked. No code is redeemed to test it

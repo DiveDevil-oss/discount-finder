@@ -168,30 +168,31 @@ US_FOOD = [
     ("us-factor", "Factor", "https://www.factor75.com", "Meal Kits", "factor75.com", None),
 ]
 
-# Canada: CouponFollow only (couponfollow.com/site/<domain>).
-#    (id, name, website, category, couponfollow)
+# Canada: CouponFollow (couponfollow.com/site/<domain>) and Picodi (picodi.com/ca/<name>).
+#    (id, name, website, category, couponfollow, picodi). None or left out = not on that site.
 CA_SHOPPING = [
-    ("ca-amazon", "Amazon.ca", "https://www.amazon.ca", "Marketplace", "amazon.ca"),
-    ("ca-walmart", "Walmart Canada", "https://www.walmart.ca", "Marketplace", "walmart.ca"),
-    ("ca-canadiantire", "Canadian Tire", "https://www.canadiantire.ca", "Department Stores", "canadiantire.ca"),
-    ("ca-simons", "Simons", "https://www.simons.ca", "Department Stores", "simons.ca"),
-    ("ca-well", "Well.ca", "https://well.ca", "Health & Beauty", "well.ca"),
-    ("ca-lululemon", "Lululemon", "https://shop.lululemon.com/en-ca/", "Fashion", "lululemon.com"),
-    ("ca-ardene", "Ardene", "https://www.ardene.com", "Fashion", "ardene.com"),
+    ("ca-amazon", "Amazon.ca", "https://www.amazon.ca", "Marketplace", "amazon.ca", "amazon"),
+    ("ca-walmart", "Walmart Canada", "https://www.walmart.ca", "Marketplace", "walmart.ca", "walmart"),
+    ("ca-canadiantire", "Canadian Tire", "https://www.canadiantire.ca", "Department Stores", "canadiantire.ca", "canadian-tire"),
+    ("ca-simons", "Simons", "https://www.simons.ca", "Department Stores", "simons.ca", "simons"),
+    ("ca-well", "Well.ca", "https://well.ca", "Health & Beauty", "well.ca", "wellca"),
+    ("ca-lululemon", "Lululemon", "https://shop.lululemon.com/en-ca/", "Fashion", "lululemon.com", "lululemon"),
+    ("ca-ardene", "Ardene", "https://www.ardene.com", "Fashion", "ardene.com", "ardene"),
     ("ca-lasenza", "La Senza", "https://www.lasenza.com", "Fashion", "lasenza.com"),
     ("ca-lavieenrose", "La Vie en Rose", "https://www.lavieenrose.com", "Fashion", "lavieenrose.com"),
-    ("ca-marks", "Mark's", "https://www.marks.com", "Fashion", "marks.com"),
-    ("ca-sail", "Sail", "https://www.sail.ca", "Sports", "sail.ca"),
+    ("ca-marks", "Mark's", "https://www.marks.com", "Fashion", "marks.com", "marks"),
+    ("ca-sail", "Sail", "https://www.sail.ca", "Sports", "sail.ca", "sail"),
     ("ca-golftown", "Golf Town", "https://www.golftown.com", "Sports", "golftown.com"),
-    ("ca-bestbuy", "Best Buy Canada", "https://www.bestbuy.ca", "Electricals & Home", "bestbuy.ca"),
-    ("ca-newegg", "Newegg Canada", "https://www.newegg.ca", "Electricals & Home", "newegg.ca"),
-    ("ca-staples", "Staples Canada", "https://www.staples.ca", "Electricals & Home", "staples.ca"),
-    ("ca-indigo", "Indigo", "https://www.indigo.ca", "Books & Toys", "chapters.indigo.ca"),
+    ("ca-bestbuy", "Best Buy Canada", "https://www.bestbuy.ca", "Electricals & Home", "bestbuy.ca", "best-buy"),
+    ("ca-newegg", "Newegg Canada", "https://www.newegg.ca", "Electricals & Home", "newegg.ca", "newegg"),
+    ("ca-staples", "Staples Canada", "https://www.staples.ca", "Electricals & Home", "staples.ca", "staples"),
+    ("ca-indigo", "Indigo", "https://www.indigo.ca", "Books & Toys", "chapters.indigo.ca", "indigo"),
 ]
 CA_FOOD = [
-    ("ca-skip", "SkipTheDishes", "https://www.skipthedishes.com", "Takeaway & Delivery", "skipthedishes.com"),
-    ("ca-doordash", "DoorDash Canada", "https://www.doordash.com/en-CA", "Takeaway & Delivery", "doordash.ca"),
-    ("ca-dominos", "Domino's Canada", "https://www.dominos.ca", "Restaurants", "dominos.ca"),
+    ("ca-skip", "SkipTheDishes", "https://www.skipthedishes.com", "Takeaway & Delivery", "skipthedishes.com", "skipthedishes"),
+    ("ca-ubereats", "Uber Eats Canada", "https://www.ubereats.com/ca", "Takeaway & Delivery", None, "ubereats"),
+    ("ca-doordash", "DoorDash Canada", "https://www.doordash.com/en-CA", "Takeaway & Delivery", "doordash.ca", "doordash"),
+    ("ca-dominos", "Domino's Canada", "https://www.dominos.ca", "Restaurants", "dominos.ca", "dominos"),
     ("ca-instacart", "Instacart Canada", "https://www.instacart.ca", "Groceries", "instacart.ca"),
     ("ca-chefsplate", "Chefs Plate", "https://www.chefsplate.com", "Meal Kits", "chefsplate.com"),
     ("ca-davidstea", "DavidsTea", "https://www.davidstea.com", "Coffee, Treats & Wine", "davidstea.com"),
@@ -264,8 +265,8 @@ def _build_us(rows: list[tuple], section: str) -> list[Retailer]:
 def _build_ca(rows: list[tuple], section: str) -> list[Retailer]:
     return [
         Retailer(id=i, name=n, website=w, category=c, section=section, country="ca",
-                 slugs={"couponfollow": cf})
-        for i, n, w, c, cf in rows
+                 slugs={k: v for k, v in zip(("couponfollow", "picodica"), slugs) if v})
+        for i, n, w, c, *slugs in rows
     ]
 
 

@@ -17,7 +17,7 @@ const COUNTRY = {
   us: { money: "$ off", tagline: "Verified codes from America’s favourite stores, gathered in one place.",
         sources: "CouponFollow and Coupons.com" },
   ca: { money: "$ off", tagline: "Verified codes from Canada’s favourite stores, gathered in one place.",
-        sources: "CouponFollow" },
+        sources: "CouponFollow and Picodi" },
 };
 const TAG_LABELS = {
   delivery: "Delivery",
