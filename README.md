@@ -34,6 +34,12 @@ Out and The Flash (pubs on the south coast), and open mic nights from
 are sent to these sites, and your location is never stored. Eventbrite's terms don't allow automated reading of its
 pages, so visitors from the internet never get its gigs, and using it at home is your own choice.
 
+## Free games
+
+`/games` lists free games, items and early access from [GamerPower](https://www.gamerpower.com) and public codes for
+HoYoverse games from [hoyo-codes](https://github.com/seriaati/hoyo-codes). Codes are never redeemed to test them, and
+giveaways that hand out one key per person are only linked.
+
 ## Run
 
 You need [Python](https://www.python.org/downloads/) 3.11 or newer.

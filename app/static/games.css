@@ -1,0 +1,17 @@
+/* Free games. The layout comes from petrol.css and gigs.css. */
+.found section { margin-top: 16px; }
+.found section[hidden] { display: none; }
+.found h2 { margin: 0; }
+.station.give { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; }
+.station.give .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.station.give .tag { margin-left: 0; }
+.station.give .tag.kind { color: var(--sage); border-color: currentColor; }
+.station.give .soon { color: var(--amber); font-weight: 600; }
+.station.give .get { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.station.give .get code { padding: 7px 12px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; border: 1px dashed var(--line-2); border-radius: 10px; user-select: all; }
+.station.give details { font-size: 14px; color: var(--ink-2); }
+.station.give summary { min-height: 28px; font-weight: 600; cursor: pointer; }
+.station.give details p { white-space: pre-line; }
+#codes { align-items: start; }
+.code-list { display: grid; gap: 10px; max-height: 330px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.code-list li + li { padding-top: 10px; border-top: 1px solid var(--line); }

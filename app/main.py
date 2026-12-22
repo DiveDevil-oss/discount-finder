@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, fuel, gigs, limits
+from . import auth, fuel, games, gigs, limits
 from .retailers import BY_ID, RETAILERS
 from .sources import SOURCES
 
@@ -23,6 +23,7 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(auth.router)
 app.include_router(fuel.router)
 app.include_router(gigs.router)
+app.include_router(games.router)
 # The login check runs inside the session middleware (added last = outermost), so it can read the cookie.
 app.middleware("http")(auth.require_login)
 app.add_middleware(SessionMiddleware, secret_key=auth.SESSION_SECRET, session_cookie="df_session",
@@ -146,6 +147,11 @@ async def petrol():
 @app.get("/gigs")
 async def gig_page():
     return FileResponse(STATIC / "gigs.html")
+
+
+@app.get("/games")
+async def games_page():
+    return FileResponse(STATIC / "games.html")
 
 
 @app.get("/robots.txt")
