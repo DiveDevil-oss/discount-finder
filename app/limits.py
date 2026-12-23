@@ -4,6 +4,7 @@ Counts are kept in memory for the running hour only; addresses are never written
 """
 
 import ipaddress
+import re
 import time
 
 from fastapi import Request
@@ -25,10 +26,16 @@ def visitor(request: Request) -> str | None:
     The last address is the one Tailscale added; anything before it could be made up.
     Everything through a Cloudflare Tunnel is from the internet too. Cloudflare sets CF-Connecting-IP itself; it is not
     believed on a Funnel request, where the visitor could have written it.
+    A website in front of this one that checks its own logins says who is asking in X-Inferni-User (a Discord ID). Those
+    count as internet visitors, each by their own ID. The header only ever adds limits, and it is not believed on a
+    Funnel or tunnel request.
     """
     funnel = "tailscale-funnel-request" in request.headers
     tunnel = not funnel and ("cf-connecting-ip" in request.headers or "cf-ray" in request.headers)
     public = funnel or tunnel
+    if not public and "x-inferni-user" in request.headers:
+        user = request.headers["x-inferni-user"]
+        return f"user {user}" if re.fullmatch(r"[0-9]{15,22}", user) else "unknown"
     told = request.headers.get("cf-connecting-ip" if tunnel else "x-forwarded-for", "").split(",")[-1].strip()
     try:
         address = ipaddress.ip_address(told or (request.client.host if request.client else ""))

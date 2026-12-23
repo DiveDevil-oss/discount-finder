@@ -46,12 +46,12 @@ async function search(event) {
   $("sort-part").hidden = true;
   result = null;
   try {
-    const answer = await fetch("/api/gigs", {
+    const answer = await fetch("api/gigs", {
       method: "POST", headers: {"Content-Type": "application/json"}, signal: AbortSignal.timeout(90000),
       body: JSON.stringify({...(place ? {place} : spot), radius_km: Number($("radius").value), days: Number($("days").value), most: Number($("most").value)}),
     });
     const data = await answer.json().catch(() => ({}));
-    if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work. Try again.");
+    if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : data.error || "That didn't work. Try again.");
     result = data;
     draw();
   } catch (error) {

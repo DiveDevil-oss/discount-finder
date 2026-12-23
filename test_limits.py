@@ -85,6 +85,32 @@ class LimitsTest(unittest.IsolatedAsyncioTestCase):
                for n in range(4)]
         self.assertEqual(got[3], 429)
 
+    async def test_people_from_the_website_are_limited_by_their_own_id(self):
+        one, two = ({"X-Inferni-User": str(10 ** 17 + n)} for n in (1, 2))
+        got = [(await self.ask(self.shop + "?refresh=true", client="127.0.0.1", headers=one)).status_code for _ in range(4)]
+        self.assertEqual(got, [200, 200, 200, 429])
+        self.assertEqual(len(self.refreshed), 1)  # an internet visitor, so no refresh
+        self.assertEqual((await self.ask(self.shop, client="127.0.0.1", headers=two)).status_code, 200)
+        self.assertEqual((await self.ask(self.shop, client="127.0.0.1")).status_code, 200)  # the site's own copy
+
+    async def test_a_made_up_id_does_not_help(self):
+        for n in range(10):  # not IDs: all one visitor
+            last = await self.ask("/petrol", client="127.0.0.1", headers={"X-Inferni-User": f"x{n}"})
+        self.assertEqual(last.status_code, 429)
+        self.counter.seen.clear()
+        for came in (FUNNEL | {"X-Forwarded-For": "8.8.8.8"}, {"CF-Ray": "1", "CF-Connecting-IP": "8.8.8.8"}):
+            self.counter.seen.clear()
+            got = [(await self.ask(self.shop, client="127.0.0.1", headers=came | {"X-Inferni-User": str(10 ** 17 + n)})).status_code
+                   for n in range(4)]
+            self.assertEqual(got[3], 429)
+
+    async def test_pages_have_only_relative_links(self):
+        """They also run under a folder of another website, e.g. /finder/."""
+        for path in ("/", "/petrol", "/gigs", "/games", "/login"):
+            self.assertNotRegex((await self.ask(path)).text, r'(href|src)="/')
+        for file in main.STATIC.glob("*.js"):
+            self.assertNotRegex(file.read_text("utf-8"), r"""["'`]/(api|static|login|auth)""")
+
     async def test_only_home_can_refresh(self):
         for _ in range(2):
             await self.ask(self.shop + "?refresh=true", "8.8.8.8")

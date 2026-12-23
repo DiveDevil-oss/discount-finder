@@ -97,9 +97,9 @@ function draw() {
 
 async function load() {
   try {
-    const answer = await fetch("/api/games");
+    const answer = await fetch("api/games");
     const data = await answer.json().catch(() => ({}));
-    if (!answer.ok) throw new Error(data.detail || "Something went wrong. Try again later.");
+    if (!answer.ok) throw new Error(data.detail || data.error || "Something went wrong. Try again later.");
     result = data;
   } catch (error) {
     return say(error instanceof TypeError ? "Can't reach the server. Try again later." : error.message, true);

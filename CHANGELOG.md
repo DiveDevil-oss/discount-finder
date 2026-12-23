@@ -2,6 +2,11 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.9.0 (2026-12-23)
+
+- Works under a folder of another website, e.g. /finder/: all links are relative
+- A website in front that checks its own logins can say who is asking (X-Inferni-User): the hourly limits then count by person
+
 ## 1.8.1 (2026-12-23)
 
 - Works behind a Cloudflare Tunnel too: its visitors get the same limits an hour as those from Tailscale Funnel, each by their own address

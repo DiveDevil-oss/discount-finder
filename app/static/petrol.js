@@ -36,7 +36,7 @@ async function post(path, body) {
     signal: AbortSignal.timeout(90000),
   }).catch(() => { throw new Error("No answer. Check your connection and try again."); });
   const data = await answer.json().catch(() => ({}));
-  if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That didn't work. Check what you typed.");
+  if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : data.error || "That didn't work. Check what you typed.");
   return data;
 }
 
@@ -86,7 +86,7 @@ async function search(event) {
   draw();
   say("about", "Looking for prices…");
   try {
-    const found = await post("/api/fuel", {
+    const found = await post("api/fuel", {
       country: country(), place, ...(spot || {}), fuel: $("fuel").value, radius_km: Number($("radius").value),
       litres: Number($("litres").value), per_100km: Math.min(40, Math.max(1, per100())),
     });

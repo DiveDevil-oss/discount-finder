@@ -98,10 +98,10 @@ function siteLabel(url) {
 function load(id, refresh = false) {
   if (!refresh && state.results[id]) return Promise.resolve(state.results[id]);
   if (!refresh && state.pending[id]) return state.pending[id];
-  const p = fetch(`/api/offers/${id}${refresh ? "?refresh=true" : ""}`)
+  const p = fetch(`api/offers/${id}${refresh ? "?refresh=true" : ""}`)
     .then(async (r) => {
-      if (r.status === 401) { location.href = "/login"; throw new Error("Signed out"); }
-      if (r.status === 429) throw new Error((await r.json()).detail);
+      if (r.status === 401) { location.href = "login"; throw new Error("Signed out"); }
+      if (r.status === 429) { const said = await r.json(); throw new Error(said.detail || said.error); }
       if (!r.ok) throw new Error(`Server said ${r.status}`);
       return r.json();
     })
@@ -515,7 +515,7 @@ $("#picker").addEventListener("click", (e) => { if (e.target === e.currentTarget
 window.addEventListener("resize", movePill);
 
 async function showUser() {
-  const me = await (await fetch("/api/me")).json();
+  const me = await (await fetch("api/me")).json();
   if (!me.auth || !me.user) return;
   $("#user-name").textContent = me.user.name;
   if (me.user.avatar) { $("#user-avatar").src = me.user.avatar; $("#user-avatar").hidden = false; }
@@ -523,8 +523,8 @@ async function showUser() {
 }
 
 (async function init() {
-  const res = await fetch("/api/retailers");
-  if (res.status === 401) { location.href = "/login"; return; }
+  const res = await fetch("api/retailers");
+  if (res.status === 401) { location.href = "login"; return; }
   state.catalogue = await res.json();
   showUser();
   setCountry(state.country);
