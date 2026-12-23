@@ -23,9 +23,13 @@ def visitor(request: Request) -> str | None:
 
     Tailscale passes the real address on in X-Forwarded-For and marks visitors from the internet (Funnel).
     The last address is the one Tailscale added; anything before it could be made up.
+    Everything through a Cloudflare Tunnel is from the internet too. Cloudflare sets CF-Connecting-IP itself; it is not
+    believed on a Funnel request, where the visitor could have written it.
     """
-    public = "tailscale-funnel-request" in request.headers
-    told = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    funnel = "tailscale-funnel-request" in request.headers
+    tunnel = not funnel and ("cf-connecting-ip" in request.headers or "cf-ray" in request.headers)
+    public = funnel or tunnel
+    told = request.headers.get("cf-connecting-ip" if tunnel else "x-forwarded-for", "").split(",")[-1].strip()
     try:
         address = ipaddress.ip_address(told or (request.client.host if request.client else ""))
     except ValueError:

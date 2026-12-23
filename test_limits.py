@@ -65,6 +65,26 @@ class LimitsTest(unittest.IsolatedAsyncioTestCase):
         got = [(await self.ask("/petrol", headers=FUNNEL)).status_code for _ in range(10)]
         self.assertEqual(got[9], 429)
 
+    async def test_cloudflare_visitors_are_limited_by_their_own_address(self):
+        def came_from(ip, **more):
+            return {"CF-Connecting-IP": ip, "CF-Ray": "1", "X-Forwarded-For": ip} | more
+
+        for client in ("127.0.0.1", "192.168.0.234"):  # the tunnel program runs at home
+            self.counter.seen.clear()
+            got = [(await self.ask(self.shop, client=client, headers=came_from("8.8.8.8"))).status_code for _ in range(4)]
+            self.assertEqual(got, [200, 200, 200, 429])
+            self.assertEqual((await self.ask(self.shop, client=client, headers=came_from("8.8.4.4"))).status_code, 200)
+        # no address, or one from home: still limited
+        for headers in ({"CF-Ray": "1"}, came_from("192.168.0.5")):
+            self.counter.seen.clear()
+            got = [(await self.ask("/petrol", client="127.0.0.1", headers=headers)).status_code for _ in range(10)]
+            self.assertEqual(got[9], 429)
+
+    async def test_a_funnel_visitor_cannot_pose_as_cloudflare(self):
+        got = [(await self.ask(self.shop, "8.8.8.8", headers={"CF-Connecting-IP": f"9.9.9.{n}"})).status_code
+               for n in range(4)]
+        self.assertEqual(got[3], 429)
+
     async def test_only_home_can_refresh(self):
         for _ in range(2):
             await self.ask(self.shop + "?refresh=true", "8.8.8.8")

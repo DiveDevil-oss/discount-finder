@@ -76,7 +76,8 @@ Put the app behind **HTTPS** when it is online (set `PUBLIC_URL` to the `https:/
 
 ### Online without a login
 
-Set `DISCORD_AUTH=off` and open it with [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel). Visitors from the
+Set `DISCORD_AUTH=off` and open it with [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) or a
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/). Visitors from the
 internet get low limits an hour, set in `app/limits.py`; the home network and your own Tailscale devices have none.
 Behind another proxy, check first that it puts the visitor's real address last in `X-Forwarded-For`.
 

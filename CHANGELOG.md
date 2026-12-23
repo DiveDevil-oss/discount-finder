@@ -2,6 +2,10 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.8.1 (2026-12-23)
+
+- Works behind a Cloudflare Tunnel too: its visitors get the same limits an hour as those from Tailscale Funnel, each by their own address
+
 ## 1.8.0 (2026-12-23)
 
 - Sweden: 55 shops, with codes from Cuponation and Picodi
