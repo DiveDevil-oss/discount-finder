@@ -1,6 +1,6 @@
 # Discount Finder
 
-Web app (FastAPI) that collects verified discount codes from public voucher sites. Countries: UK, Poland, Netherlands, US, Canada.
+Web app (FastAPI) that collects verified discount codes from public voucher sites. Countries: UK, Poland, Netherlands, US, Canada, Sweden.
 
 - Run: `.venv\Scripts\python -m uvicorn app.main:app --port 8642` → http://localhost:8642. Tests: `.venv\Scripts\python -m unittest` (petrol, gigs, games and limits).
 - `app/main.py`: app, scraping, dedupe. `app/retailers.py`: shop lists (restart server after changing it).

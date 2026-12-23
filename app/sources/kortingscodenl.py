@@ -1,4 +1,5 @@
-"""Kortingscode.nl (Netherlands): offers come as JSON inside the Next.js page data, codes included."""
+"""Kortingscode.nl (Netherlands): offers come as JSON inside the Next.js page data, codes included.
+Cuponation (Sweden) runs on the same system and uses this parser too."""
 
 import json
 import re
@@ -34,10 +35,13 @@ def _vouchers(html: str):
 
 def _expires(v: dict) -> str | None:
     label = (v.get("expiration") or {}).get("label")
-    return label if isinstance(label, str) and label else None
+    if not isinstance(label, str) or not label:
+        return None
+    label = label.removeprefix("Utgår ").removeprefix("Giltig till: ")  # Swedish
+    return {"idag": "today", "imorgon": "tomorrow", "Pågående": None}.get(label, label)
 
 
-def parse(html: str, slug: str) -> list[Offer]:
+def parse(html: str, slug: str, name: str = NAME, base: str = BASE) -> list[Offer]:
     offers, seen = [], set()
     for v in _vouchers(html):
         if v.get("isExpired") is True or v.get("isSimilar") is True:
@@ -53,12 +57,12 @@ def parse(html: str, slug: str) -> list[Offer]:
         code = v.get("code") if isinstance(v.get("code"), str) else None
         is_code = v.get("type") == "code"
         offers.append(Offer(
-            source=NAME,
+            source=name,
             title=title,
             kind="code" if is_code else "deal",
             # Some "codes" are instructions such as "Via de nieuwsbrief"; only show real codes.
             code=code if is_code and code and _CODE.fullmatch(code) else None,
-            url=page_url(slug),
+            url=f"{base}/{slug}",
             expires=_expires(v),
             verified=v.get("isVerified") is True,
         ))

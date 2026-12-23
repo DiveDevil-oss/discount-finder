@@ -8,6 +8,7 @@ and shows them in one place. Pick a country in the header:
 - **Netherlands**: Kortingscode.nl
 - **United States**: CouponFollow and Coupons.com
 - **Canada**: CouponFollow and Picodi
+- **Sweden**: Cuponation and Picodi
 
 - Keep a list of shops on each tab (saved in your browser); each tile shows its verified-code count.
 - Only codes a source marks as verified are shown. Turn on **Show deals too** to also list offers that need no code.

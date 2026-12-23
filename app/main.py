@@ -58,16 +58,17 @@ def _fingerprint(title: str, retailer: str) -> tuple[frozenset, frozenset]:
 
 TAGS = {
     "delivery": re.compile(r"\bdeliver(?:y|ies|ed)?\b|shipping|postage|click (?:&|and) collect|\bp&p\b"
-                          r"|dostaw\w*|wysyłk\w*|bezorg\w*|verzend\w*", re.I),
+                          r"|dostaw\w*|wysyłk\w*|bezorg\w*|verzend\w*|\bfrakt\w*|\bfri leverans\b|hemleverans\w*", re.I),
     "pounds": re.compile(r"[£$€]\s?\d+(?:[.,]\d+)?\s*(?:off|discount|saving|korting|voordeel)"
                         r"|(?:save|off)\s*(?:up to\s*)?[£$€]\s?\d+"
-                        r"|-?\d+(?:[.,]\d+)?\s?zł|\d+(?:[.,]\d+)?\s?euro korting", re.I),
-    "percent": re.compile(r"\d+(?:\.\d+)?\s?%|half price|1/3 off|third off", re.I),
+                        r"|-?\d+(?:[.,]\d+)?\s?zł|\d+(?:[.,]\d+)?\s?euro korting"
+                        r"|\d[\d ]*(?::-|\s?kr(?:onor)?\b)\s*(?:extra\s*)?rabatt|rabatt (?:på|med) (?:upp till )?\d[\d ]*(?::-|\s?kr(?:onor)?\b)|spara (?:upp till )?\d[\d ]*(?::-|\s?kr(?:onor)?\b)", re.I),
+    "percent": re.compile(r"\d+(?:\.\d+)?\s?%|half price|halva priset|1/3 off|third off", re.I),
     "gift": re.compile(
         r"free\s+(?:[\w-]+\s+){0,2}(?:gift|sample|set|mask|soap|accessor\w*|mini|bag|eyebright)"
         r"|gift with|freebie|\bpoints\b|cashback|gift card|bonus|complimentary"
         r"|gift set for [£$]|buy (?:\d+|one)\b.{0,50}? (?:for [£$]|get)|\b\d+ for (?:[£$]?\d+|the price)"
-        r"|get one free|\bbogof\b|two for (?:one|tuesday)|gratis|prezent\w*|cadeau\w*|\d\s?\+\s?1", re.I),
+        r"|get one free|\bbogof\b|two for (?:one|tuesday)|gratis(?! (?:frakt|leverans|retur))|prezent\w*|cadeau\w*|\bgåva\b|på köpet|\b\d för \d\b|\d\s?\+\s?1", re.I),
 }
 
 

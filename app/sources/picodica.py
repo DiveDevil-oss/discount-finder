@@ -1,4 +1,4 @@
-"""Picodi (Canada): editors mark the offers they tested as verified. Codes are only shown on the site itself."""
+"""Picodi (Canada; picodise.py is Sweden): editors mark the offers they tested as verified. Codes are only shown on the site itself."""
 
 import httpx
 from bs4 import BeautifulSoup
@@ -14,7 +14,7 @@ def page_url(slug: str) -> str:
     return f"{BASE}/{slug}"
 
 
-def parse(html: str, slug: str) -> list[Offer]:
+def parse(html: str, slug: str, base: str = BASE) -> list[Offer]:
     soup = BeautifulSoup(html, "lxml")
     offers, seen = [], set()
     for card in soup.select("li.of"):
@@ -29,15 +29,15 @@ def parse(html: str, slug: str) -> list[Offer]:
         seen.add(title)
         offer_id = card.get("data-offer-id", "")
         ends_el = card.select_one(".of__offer-end-date")
-        ends = clean(ends_el.get_text(" ")).removeprefix("Expires:").strip() if ends_el else ""
+        ends = clean(ends_el.get_text(" ")).removeprefix("Expires:").removeprefix("Utgår:").strip() if ends_el else ""
         offers.append(Offer(
             source=NAME,
             title=title,
             kind="code" if "type-code" in classes else "deal",
             code=None,
-            url=page_url(slug) + (f"#cid={offer_id}" if offer_id.isdigit() else ""),
+            url=f"{base}/{slug}" + (f"#cid={offer_id}" if offer_id.isdigit() else ""),
             expires=ends if ends and ends != "Ongoing" else None,
-            verified=any(clean(el.get_text()) == "Verified" for el in card.select(".lbl__item, .oico__label")),
+            verified=any(clean(el.get_text()) in ("Verified", "Verifierad") for el in card.select(".lbl__item, .oico__label")),
         ))
     return offers
 

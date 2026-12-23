@@ -1,4 +1,4 @@
-"""Catalogue of supported shops (UK, Poland, Netherlands, US, Canada) and their page name on each voucher site.
+"""Catalogue of supported shops (UK, Poland, Netherlands, US, Canada, Sweden) and their page name on each voucher site.
 
 One line per shop:
     (id, name, website, category, vouchercodes, myvouchercodes, hotukdeals)
@@ -18,7 +18,7 @@ class Retailer:
     category: str
     slugs: dict[str, str | None] = field(default_factory=dict)
     section: str = "shopping"   # "shopping" or "food": the tab it appears on
-    country: str = "uk"         # "uk", "pl", "nl", "us" or "ca": the country drop-down
+    country: str = "uk"         # "uk", "pl", "nl", "us", "ca" or "se": the country drop-down
 
 
 # fmt: off
@@ -246,6 +246,70 @@ NL_FOOD = [
 # fmt: on
 
 
+# Sweden: Cuponation (cuponation.se/<name>-rabattkod) and Picodi (picodi.com/se/<name>).
+#    (id, name, website, category, cuponation, picodi). None or left out = not on that site.
+SE_SHOPPING = [
+    ("se-amazon", "Amazon.se", "https://www.amazon.se", "Marketplace", "amazon-rabattkod", "amazon"),
+    ("se-temu", "Temu", "https://www.temu.com", "Marketplace", "temu-rabattkod", "temu"),
+    ("se-shein", "SHEIN", "https://se.shein.com", "Marketplace", "shein-rabattkod", "shein"),
+    ("se-aliexpress", "AliExpress", "https://www.aliexpress.com", "Marketplace", "aliexpress-rabattkod", "aliexpress"),
+    ("se-ebay", "eBay", "https://www.ebay.com", "Marketplace", "ebay-rabattkod", "ebay"),
+    ("se-cdon", "CDON", "https://cdon.se", "Marketplace", "cdon-rabattkod", "cdon"),
+    ("se-fyndiq", "Fyndiq", "https://fyndiq.se", "Marketplace", "fyndiq-rabattkod", "fyndiq"),
+    ("se-ellos", "Ellos", "https://www.ellos.se", "Department Stores", "ellos-rabattkod", "ellos"),
+    ("se-ahlens", "Åhléns", "https://www.ahlens.se", "Department Stores", "ahlens-rabattkod", "ahlens"),
+    ("se-apotea", "Apotea", "https://www.apotea.se", "Health & Beauty", "apotea-rabattkod", "apotea"),
+    ("se-apotekhjartat", "Apotek Hjärtat", "https://www.apotekhjartat.se", "Health & Beauty", "apotek-hjartat-rabattkod"),
+    ("se-kronansapotek", "Kronans Apotek", "https://www.kronansapotek.se", "Health & Beauty", "kronans-apotek-rabattkod", "kronansapotek"),
+    ("se-kicks", "KICKS", "https://www.kicks.se", "Health & Beauty", "kicks-rabattkod"),
+    ("se-lyko", "Lyko", "https://lyko.com", "Health & Beauty", "lyko-rabattkod", "lyko"),
+    ("se-sephora", "Sephora", "https://www.sephora.se", "Health & Beauty", "sephora-rabattkod", "sephora"),
+    ("se-boozt", "Boozt", "https://www.boozt.com", "Fashion", "boozt-rabattkod", "boozt"),
+    ("se-zalando", "Zalando", "https://www.zalando.se", "Fashion", "zalando-rabattkod", "zalando"),
+    ("se-aboutyou", "ABOUT YOU", "https://www.aboutyou.se", "Fashion", "about-you-rabattkod", "about-you"),
+    ("se-hm", "H&M", "https://www2.hm.com/sv_se", "Fashion", "hm-rabattkod", "hm"),
+    ("se-lindex", "Lindex", "https://www.lindex.com", "Fashion", "lindex-rabattkod", "lindex"),
+    ("se-kappahl", "KappAhl", "https://www.kappahl.com", "Fashion", "kappahl-rabattkod", "kappahl"),
+    ("se-ginatricot", "Gina Tricot", "https://www.ginatricot.com", "Fashion", "gina-tricot-rabattkod", "ginatricot"),
+    ("se-nelly", "Nelly", "https://nelly.com", "Fashion", "nelly-rabattkod", "nelly"),
+    ("se-nakd", "NA-KD", "https://www.na-kd.com", "Fashion", "na-kd-rabattkod", "na-kd"),
+    ("se-nike", "Nike", "https://www.nike.com/se", "Sports", "nike-rabattkod", "nike"),
+    ("se-adidas", "Adidas", "https://www.adidas.se", "Sports", "adidas-rabattkod", "adidas"),
+    ("se-stadium", "Stadium", "https://www.stadium.se", "Sports", "stadium-rabattkod", "stadium"),
+    ("se-xxl", "XXL", "https://www.xxl.se", "Sports", "xxl-rabattkod", "xxl"),
+    ("se-intersport", "Intersport", "https://www.intersport.se", "Sports", "intersport-rabattkod", "intersport"),
+    ("se-jdsports", "JD Sports", "https://www.jdsports.se", "Sports", "jd-sports-rabattkod", "jd-sports"),
+    ("se-elgiganten", "Elgiganten", "https://www.elgiganten.se", "Electricals & Home", "elgiganten-rabattkod", "elgiganten"),
+    ("se-netonnet", "NetOnNet", "https://www.netonnet.se", "Electricals & Home", "netonnet-rabattkod", "netonnet"),
+    ("se-webhallen", "Webhallen", "https://www.webhallen.com", "Electricals & Home", "webhallen-rabattkod", "webhallen"),
+    ("se-komplett", "Komplett", "https://www.komplett.se", "Electricals & Home", "komplett-rabattkod", "komplett"),
+    ("se-power", "POWER", "https://www.power.se", "Electricals & Home", "power-rabattkod"),
+    ("se-kjell", "Kjell & Company", "https://www.kjell.com", "Electricals & Home", "kjell-och-company-rabattkod"),
+    ("se-clasohlson", "Clas Ohlson", "https://www.clasohlson.com/se", "Electricals & Home", "clasohlson-rabattkod", "clasohlson"),
+    ("se-jula", "Jula", "https://www.jula.se", "Electricals & Home", "jula-rabattkod", "jula"),
+    ("se-bygghemma", "Bygghemma", "https://www.bygghemma.se", "Electricals & Home", "bygghemma-rabattkod", "bygghemma"),
+    ("se-jotex", "Jotex", "https://www.jotex.se", "Electricals & Home", "jotex-rabattkod", "jotex"),
+    ("se-royaldesign", "RoyalDesign", "https://royaldesign.se", "Electricals & Home", "royaldesign-rabattkod"),
+    ("se-adlibris", "Adlibris", "https://www.adlibris.com/sv", "Books & Toys", "adlibris-rabattkod", "adlibris"),
+    ("se-bokus", "Bokus", "https://www.bokus.com", "Books & Toys", "bokus-rabattkod", "bokus"),
+    ("se-akademibokhandeln", "Akademibokhandeln", "https://www.akademibokhandeln.se", "Books & Toys", "akademibokhandeln-rabattkod"),
+    ("se-lego", "LEGO", "https://www.lego.com/sv-se", "Books & Toys", "lego-rabattkod", "lego"),
+    ("se-zooplus", "zooplus", "https://www.zooplus.se", "Pets", "zooplus-rabattkod", "zooplus"),
+]
+
+SE_FOOD = [
+    ("se-foodora", "foodora", "https://www.foodora.se", "Takeaway & Delivery", "foodora-rabattkod"),
+    ("se-ubereats", "Uber Eats", "https://www.ubereats.com/se", "Takeaway & Delivery", "ubereats-rabattkod"),
+    ("se-wolt", "Wolt", "https://wolt.com/sv/swe", "Takeaway & Delivery", "wolt-rabattkod"),
+    ("se-willys", "Willys", "https://www.willys.se", "Groceries", "willys-rabattkod"),
+    ("se-hemkop", "Hemköp", "https://www.hemkop.se", "Groceries", "hemkop-rabattkod"),
+    ("se-mathem", "Mathem", "https://www.mathem.se", "Groceries", "mathem-rabattkod"),
+    ("se-matsmart", "Matsmart", "https://www.matsmart.se", "Groceries", "matsmart-rabattkod", "matsmart"),
+    ("se-hellofresh", "HelloFresh", "https://www.hellofresh.se", "Meal Kits", "hellofresh-rabattkod", "hellofresh"),
+    ("se-nespresso", "Nespresso", "https://www.nespresso.com/se/sv", "Coffee, Treats & Wine", "nespresso-rabattkod"),
+]
+
+
 def _build_nl(rows: list[tuple], section: str) -> list[Retailer]:
     return [
         Retailer(id=i, name=n, website=w, category=c, section=section, country="nl",
@@ -259,6 +323,14 @@ def _build_us(rows: list[tuple], section: str) -> list[Retailer]:
         Retailer(id=i, name=n, website=w, category=c, section=section, country="us",
                  slugs={"couponfollow": cf, "couponscom": cc})
         for i, n, w, c, cf, cc in rows
+    ]
+
+
+def _build_se(rows: list[tuple], section: str) -> list[Retailer]:
+    return [
+        Retailer(id=i, name=n, website=w, category=c, section=section, country="se",
+                 slugs={k: v for k, v in zip(("cuponationse", "picodise"), slugs) if v})
+        for i, n, w, c, *slugs in rows
     ]
 
 
@@ -290,5 +362,6 @@ RETAILERS: list[Retailer] = (_build(SHOPPING, "shopping") + _build(FOOD, "food")
                              + _build_pl(PL_SHOPPING, "shopping") + _build_pl(PL_FOOD, "food")
                              + _build_nl(NL_SHOPPING, "shopping") + _build_nl(NL_FOOD, "food")
                              + _build_us(US_SHOPPING, "shopping") + _build_us(US_FOOD, "food")
-                             + _build_ca(CA_SHOPPING, "shopping") + _build_ca(CA_FOOD, "food"))
+                             + _build_ca(CA_SHOPPING, "shopping") + _build_ca(CA_FOOD, "food")
+                             + _build_se(SE_SHOPPING, "shopping") + _build_se(SE_FOOD, "food"))
 BY_ID: dict[str, Retailer] = {r.id: r for r in RETAILERS}

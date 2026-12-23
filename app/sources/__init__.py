@@ -1,4 +1,5 @@
-from . import couponfollow, couponscom, hotukdeals, kortingscodenl, myvouchercodes, pepperpl, picodica, vouchercodes
+from . import (couponfollow, couponscom, cuponationse, hotukdeals, kortingscodenl, myvouchercodes, pepperpl, picodica, picodise,
+               vouchercodes)
 
 # key in Retailer.slugs -> scraper module.
 # MyVoucherCodes does not mark codes as verified, so it only ever contributes deals.
@@ -11,4 +12,6 @@ SOURCES = {
     "couponscom": couponscom,
     "picodica": picodica,
     "kortingscodenl": kortingscodenl,
+    "cuponationse": cuponationse,
+    "picodise": picodise,
 }

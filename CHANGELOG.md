@@ -2,6 +2,10 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.8.0 (2026-12-23)
+
+- Sweden: 55 shops, with codes from Cuponation and Picodi
+
 ## 1.7.0 (2026-12-22)
 
 - Canada: second source, Picodi, for 15 shops

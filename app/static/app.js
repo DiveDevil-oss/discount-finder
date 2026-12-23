@@ -6,6 +6,7 @@ const DEFAULTS = {
   nl: { shopping: ["nl-bol", "nl-zalando", "nl-hema", "nl-kruidvat"], food: ["nl-thuisbezorgd", "nl-ubereats", "nl-dominos"] },
   us: { shopping: ["us-amazon", "us-target", "us-walmart", "us-bestbuy"], food: ["us-doordash", "us-ubereats", "us-dominos"] },
   ca: { shopping: ["ca-amazon", "ca-walmart", "ca-canadiantire", "ca-bestbuy"], food: ["ca-skip", "ca-doordash", "ca-dominos"] },
+  se: { shopping: ["se-amazon", "se-ellos", "se-apotea", "se-elgiganten"], food: ["se-foodora", "se-wolt", "se-hellofresh"] },
 };
 const COUNTRY = {
   uk: { money: "£ off", tagline: "Verified codes from Britain’s favourite shops, gathered in one place.",
@@ -18,6 +19,8 @@ const COUNTRY = {
         sources: "CouponFollow and Coupons.com" },
   ca: { money: "$ off", tagline: "Verified codes from Canada’s favourite stores, gathered in one place.",
         sources: "CouponFollow and Picodi" },
+  se: { money: "kr off", tagline: "Verified codes from Sweden’s favourite shops, gathered in one place.",
+        sources: "Cuponation and Picodi" },
 };
 const TAG_LABELS = {
   delivery: "Delivery",
@@ -424,12 +427,14 @@ function valueBadge(title, isDeal) {
     return [m[1] + m[2].replace(/\.00$/, ""), "OFF"];
   if ((m = t.match(/(\d+(?:[.,]\d+)?)\s?zł/i))) return [m[1] + " zł", "OFF"];
   if ((m = t.match(/(\d+(?:[.,]\d+)?)\s?euro korting/i))) return ["€" + m[1], "OFF"];
+  if ((m = t.match(/(\d[\d ]*)(?::-|\s?kr(?:onor)?\b)\s*(?:extra\s*)?rabatt/i) || t.match(/(?:rabatt (?:på|med)|spara) (?:upp till )?(\d[\d ]*)(?::-|\s?kr(?:onor)?\b)/i)))
+    return [m[1].trim() + " kr", "OFF"];
   if ((m = t.match(/(\d{1,2}(?:[.,]\d+)?)\s?%/))) return [m[1] + "%", "OFF"];
-  if (/half price/i.test(t)) return ["50%", "OFF"];
-  if (/free (?:standard |next[- ]day |express )?(?:shipping|delivery)|darmow\w* dostaw|dostawa gratis|gratis (?:bezorg|verzend)\w*|(?:bezorging|verzending) gratis/i.test(t)) return ["FREE", "DELIVERY"];
+  if (/half price|halva priset/i.test(t)) return ["50%", "OFF"];
+  if (/free (?:standard |next[- ]day |express )?(?:shipping|delivery)|darmow\w* dostaw|dostawa gratis|gratis (?:bezorg|verzend)\w*|(?:bezorging|verzending) gratis|(?:fri|gratis) (?:frakt|leverans)/i.test(t)) return ["FREE", "DELIVERY"];
   if (/\bbogo\b|buy one,? get one|\b\d\s?\+\s?1\b|2 for 1|two for one/i.test(t)) return ["BOGO", "OFFER"];
   if ((m = t.match(/([£$€])\s?(\d+(?:[.,]\d+)?)/))) return [m[1] + m[2].replace(/\.00$/, ""), /gift card|credit|reward/i.test(t) ? "REWARD" : "PRICE"];
-  if (/\bfree\b|gratis|prezent/i.test(t)) return ["FREE", "GIFT"];
+  if (/\bfree\b|gratis|prezent|\bgåva\b|på köpet/i.test(t)) return ["FREE", "GIFT"];
   return isDeal ? ["DEAL", "NO CODE"] : ["CODE", "VERIFIED"];
 }
 
