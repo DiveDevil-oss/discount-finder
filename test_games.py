@@ -49,6 +49,14 @@ class GamesTest(unittest.TestCase):
         self.assertFalse(read(end_date="N/A")[0]["old"])
         self.assertTrue(read(end_date="N/A", published_date="2017-05-01 10:00:00")[0]["old"])
 
+    def test_region(self):
+        self.assertEqual(read()[0]["region"], "unknown")
+        for how in ("This key is region locked.", "Only available in the United States.", "The code is valid only in Europe.", "Not available in some countries."):
+            self.assertEqual(read(instructions=how)[0]["region"], "locked", how)
+        for how in ("Not region locked.", "Only available in the game shop.", "Players in Europe love it.", "Only valid for us."):
+            self.assertEqual(read(instructions=how)[0]["region"], "unknown", how)
+        self.assertEqual(games.parse_codes({"codes": [{"id": 1, "code": "ONECODE", "status": "OK"}]}, "nap")[0]["region"], "asia")
+
     def test_platforms(self):
         self.assertEqual(read(platforms="PC, Playstation 4, Playstation 5, Xbox Series X|S, Xbox 360")[0]["platforms"],
                          ["PC", "PlayStation", "Xbox"])

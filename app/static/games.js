@@ -3,6 +3,7 @@
 // Free games, items and codes. Your choices stay in this browser.
 const KEPT = ["kind", "platform", "sort"];
 const KINDS = {game: "Full game", item: "Item or extra", beta: "Early access"};
+const REGIONS = {asia: "Tested in Asia, may not work elsewhere", locked: "Region locked", unknown: "Region not stated"};
 const DAY = 86400000;
 const $ = (id) => document.getElementById(id);
 const saved = (key) => { try { return localStorage.getItem(`games:${key}`); } catch { return null; } };
@@ -49,8 +50,10 @@ function copyButton(code) {
 const day = (text) => new Date(`${text}T12:00:00`);
 const showDay = (text) => day(text).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: day(text).getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
 
+const regionTag = (row) => REGIONS[row.region] && make("div", "tags", make("span", `tag region ${row.region}`, REGIONS[row.region]));
+
 function codeCard(rows) {
-  return make("li", "station give", make("h3", "", rows[0].game), make("ul", "code-list", ...rows.map((row) => make("li", "",
+  return make("li", "station give", make("h3", "", rows[0].game), regionTag(rows[0]), make("ul", "code-list", ...rows.map((row) => make("li", "",
     make("div", "get", make("code", "", row.code), copyButton(row.code), link("Redeem page", row.url)),
     row.gives && make("p", "", row.gives)))));
 }
@@ -61,7 +64,8 @@ function offerCard(row) {
   return make("li", "station give",
     make("h3", "", link(row.name, row.url)),
     make("div", "tags", make("span", "tag kind", KINDS[row.kind]), ...row.platforms.map((name) => make("span", "tag", name)),
-      row.own_key && make("span", "tag", "Own key, while they last")),
+      row.own_key && make("span", "tag", "Own key, while they last"),
+      REGIONS[row.region] && make("span", `tag region ${row.region}`, REGIONS[row.region])),
     make("p", soon ? "soon" : "", when, row.worth && ` · worth ${row.worth}`),
     row.code && make("div", "get", make("code", "", row.code), copyButton(row.code)),
     (row.about || row.how) && make("details", "", make("summary", "", "How to get it"),

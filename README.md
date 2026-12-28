@@ -1,6 +1,6 @@
 # Inferni Discount Finder
 
-Version: 1.9.0
+Version: 1.10.0
 
 A small web app that collects **verified** discount codes for popular retailers from public voucher sites
 and shows them in one place. Pick a country in the header:

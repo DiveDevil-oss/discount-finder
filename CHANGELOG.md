@@ -2,6 +2,10 @@
 
 The newest version is at the top. Each version is a git tag.
 
+## 1.10.0 (2026-12-29)
+
+- Free games: every giveaway and code says what is known about its region: locked, not stated, or tested with an Asia account only (HoYoverse codes)
+
 ## 1.9.0 (2026-12-23)
 
 - Works under a folder of another website, e.g. /finder/: all links are relative

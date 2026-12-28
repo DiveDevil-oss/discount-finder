@@ -33,6 +33,12 @@ KINDS = {"Game": "game", "DLC": "item", "Early Access": "beta"}
 PLATFORMS = {"PC": "PC", "Steam": "Steam", "Epic Games Store": "Epic Games", "Itch.io": "itch.io", "GOG": "GOG", "Android": "Android",
              "iOS": "iPhone and iPad", "Nintendo Switch": "Switch", "VR": "VR"}
 PUBLIC_CODE = re.compile(r"\bcode\b[^.\n:]{0,40}:[ \t]*([A-Za-z0-9][A-Za-z0-9-]{4,29})(?![\w:/-])", re.I)
+# Only what a giveaway says itself. Neither source has a region field, so silence means "unknown", never "worldwide".
+PLACE = r"(?:the )?(?:US|USA|U\.S\.|United States|UK|United Kingdom|EU|Europe|North America|South America|Latin America|Asia|Canada|Australia|Japan|China|Germany)\b"
+LOCKED = re.compile(r"(?<![Nn]ot )(?<![Nn]o )\b(?i:region(?:al|ally)?[- ](?:lock(?:ed)?|restrict(?:ed|ions?)))\b"
+                    r"|\b(?i:not (?:available|valid|redeemable) in (?:some|certain|all|your) (?:regions?|countries))\b"
+                    r"|\b(?i:only (?:available|valid|redeemable|works?|open)|(?:available|valid|redeemable|works?|open) only) (?i:in|for|to) " + PLACE
+                    + r"|\b(?i:not (?:available|valid|redeemable) in) " + PLACE)
 OWN_KEY = re.compile(r"\bkeys?\b|unlock your|get your code", re.I)
 
 _cache: dict[str, dict] = {}  # source: when it was asked, when it last answered, its rows
@@ -51,6 +57,11 @@ def _platforms(text: str) -> list[str]:
         if name and name not in found:
             found.append(name)
     return found or ["PC"]
+
+
+def _region(*texts) -> str:
+    """locked = the giveaway says so itself, unknown = it says nothing."""
+    return "locked" if any(LOCKED.search(text) for text in texts) else "unknown"
 
 
 def parse_giveaways(rows: list[dict], now: datetime) -> list[dict]:
@@ -75,6 +86,7 @@ def parse_giveaways(rows: list[dict], now: datetime) -> list[dict]:
             "kind": KINDS.get(row.get("type"), "item"), "platforms": _platforms(_text(row.get("platforms"))),
             "worth": _text(row.get("worth")) or None, "code": code[1] if code else None,
             "own_key": not code and bool(OWN_KEY.search(f"{row.get('title')} {how}")),
+            "region": _region(name, _text(row.get("description")), how),
             "ends": ends[:10] or None, "listed": listed[:10] or None,
             "old": not last and (since is None or since < now - timedelta(days=OLD_DAYS)),
         })
@@ -88,7 +100,8 @@ def parse_codes(data: dict, game: str) -> list[dict]:
         code = _text(row.get("code"))
         if row.get("status") == "OK" and re.fullmatch(r"[A-Za-z0-9]{4,30}", code):
             gives = re.sub(r"\s*;\s*", ", ", _text(row.get("rewards"))).replace("*", " × ")
-            found[code.upper()] = {"id": row.get("id") or 0, "game": name, "code": code, "gives": gives, "url": page + quote(code)}
+            found[code.upper()] = {"id": row.get("id") or 0, "game": name, "code": code, "gives": gives, "url": page + quote(code),
+                                   "region": "asia"}  # hoyo-codes tests with an Asia account and can't tell regional codes apart
     newest = sorted(found.values(), key=lambda row: -row["id"])
     return [{key: value for key, value in row.items() if key != "id"} for row in newest]
 
